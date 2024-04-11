@@ -11,7 +11,6 @@ type Config struct {
 	Kind    string `yaml:"kind,omitempty" json:"kind,omitempty" toml:"kind,omitempty"`
 	Host    string `yaml:"host,omitempty" json:"host,omitempty" toml:"host,omitempty"`
 	Key     string `yaml:"key,omitempty" json:"key,omitempty" toml:"key,omitempty"`
-	Secure  bool   `yaml:"secure,omitempty" json:"secure,omitempty" toml:"secure,omitempty"`
 }
 
 // IsBaselime configuration.
