@@ -59,15 +59,12 @@ func NewClient[Req any, Res any](url string, opts ...ClientOption) *Client[Req, 
 	client := &http.Client{
 		Transport: os.roundTripper,
 		Timeout:   os.timeout,
-		CheckRedirect: func(_ *http.Request, _ []*http.Request) error {
-			return http.ErrUseLastResponse
-		},
 	}
 
 	return &Client[Req, Res]{client: client, url: url, ct: os.contentType}
 }
 
-// Client for HTTP.
+// Client for rpc.
 type Client[Req any, Res any] struct {
 	client *http.Client
 	ct     string
@@ -89,8 +86,10 @@ func (c *Client[Req, Res]) Invoke(ctx context.Context, req *Req) (res *Res, err 
 
 	ct := cont.NewFromMedia(c.ct)
 
-	err = ct.Encoder.Encode(b, req)
-	runtime.Must(err)
+	if req != nil {
+		err = ct.Encoder.Encode(b, req)
+		runtime.Must(err)
+	}
 
 	request, err := http.NewRequestWithContext(ctx, "POST", c.url, b)
 	runtime.Must(err)
@@ -111,6 +110,11 @@ func (c *Client[Req, Res]) Invoke(ctx context.Context, req *Req) (res *Res, err 
 	ct = cont.NewFromMedia(response.Header.Get(content.TypeKey))
 	if ct.IsText() {
 		return nil, status.Error(response.StatusCode, strings.TrimSpace(b.String()))
+	}
+
+	//nolint:nilnil
+	if len(b.Bytes()) == 0 {
+		return nil, nil
 	}
 
 	var rp Res
